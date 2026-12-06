@@ -70,6 +70,22 @@ export const charactersAdminSchema = z.object({
     )
     .max(100),
 });
+// Histórico da cidade, separado das compras e dos logs técnicos do site.
+const rewardItem = z.object({
+  id: z.string().regex(/^\d+$/),
+  at: z.iso.datetime(),
+  kind: z.enum(["vip", "reward", "withdraw"]),
+  citizenId: z.string().max(64),
+  label: z.string().min(1).max(320),
+  amount: z.string().max(192).nullable(),
+  duration: z.string().max(192).nullable(),
+  rarity: z.string().max(24).nullable(),
+  destination: z.enum(["inventory", "stash", "bank"]).nullable(),
+});
+export const rewardHistorySchema = z.object({
+  page: z.number().int().positive(), hasMore: z.boolean(), items: z.array(rewardItem).max(25),
+});
+export type RewardHistoryData = z.infer<typeof rewardHistorySchema>;
 export const purchasesSchema = z.object({
   items: z.array(
     orderSummarySchema.extend({

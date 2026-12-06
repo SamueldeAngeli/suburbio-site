@@ -20,6 +20,7 @@ import {
   punishmentsSchema,
   purchasesSchema,
   timelineSchema,
+  rewardHistorySchema,
 } from './player-profile-contracts';
 import 'server-only';
 import type { Membership } from '@/lib/auth/discord-membership';
@@ -333,6 +334,13 @@ export class SuburbioApiClient {
   }
   publicHealth() {
     return this.request('/health', healthSchema, { degradedHealth: true });
+  }
+  rewardHistory(discordId: string, page = 1, playerId?: string) {
+    if (!discordIdSchema.safeParse(discordId).success || !Number.isInteger(page) || page < 1 || page > 10000 ||
+        (playerId && !uuid.safeParse(playerId).success))
+      throw new SiteError('INVALID_INPUT', 400);
+    const query = new URLSearchParams({ [playerId ? 'actorDiscordId' : 'customerDiscordId']: discordId, page: String(page) });
+    return this.request(`/internal/site/${playerId ? `players/${playerId}` : 'me'}/reward-history?${query}`, rewardHistorySchema);
   }
   entitlements(discordId: string, page = 1, playerId?: string) {
     if (

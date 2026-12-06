@@ -8,20 +8,23 @@ import { EmptyState } from '@/components/account/empty-state';
 import { RenewalPreparation } from '@/components/commerce-preparation';
 import { benefitGroup } from '@/lib/commerce-preparation';
 import { entitlementStatus, remainingLabel } from '@/lib/entitlements';
+import { RewardHistoryList } from '@/components/account/reward-history';
 import '../../admin/admin.css';
 import '../benefits.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Meus benefícios — Subúrbio RP', robots: { index: false, follow: false } };
-const tabs = { vip: 'VIP', veiculos: 'Veículos', imoveis: 'Imóveis', outros: 'Outros' };
+const tabs = { vip: 'VIP', veiculos: 'Veículos', imoveis: 'Imóveis', outros: 'Outros', historico: 'Histórico' };
 export default async function Benefits({ searchParams }: { searchParams: Promise<{ page?: string; tab?: string }> }) {
   const session = await currentSession();
   if (!session) redirect('/login?returnTo=/minha-conta/beneficios');
   const params = await searchParams,
-    page = Number(params.page ?? 1),
-    tab = params.tab && params.tab in tabs ? (params.tab as keyof typeof tabs) : 'vip';
+    candidatePage = Number(params.page ?? 1),
+    page = Number.isInteger(candidatePage) && candidatePage >= 1 && candidatePage <= 10000 ? candidatePage : 1,
+    tab = params.tab && Object.hasOwn(tabs, params.tab) ? (params.tab as keyof typeof tabs) : 'vip';
   let data, error;
   try {
-    data = (await new SuburbioApiClient().entitlements(session.user.discordId, page)).data;
+    if (tab !== 'historico')
+      data = (await new SuburbioApiClient().entitlements(session.user.discordId, page)).data;
   } catch (e) {
     error = safeError(e).body.error;
   }
@@ -40,12 +43,14 @@ export default async function Benefits({ searchParams }: { searchParams: Promise
       </div>
       <nav className="admin-tabs" aria-label="Tipos de benefício">
         {Object.entries(tabs).map(([key, label]) => (
-          <Link key={key} href={`?tab=${key}&page=${page}`} aria-current={key === tab ? 'page' : undefined}>
+          <Link key={key} href={`?tab=${key}&page=1`} aria-current={key === tab ? 'page' : undefined}>
             {label}
           </Link>
         ))}
       </nav>
-      {error ? (
+      {tab === 'historico' ? (
+        <RewardHistoryList discordId={session.user.discordId} page={page} />
+      ) : error ? (
         <ErrorState message={error.message} reference={error.reference} />
       ) : (
         data && (

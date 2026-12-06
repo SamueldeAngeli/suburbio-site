@@ -8,6 +8,7 @@ import { TIMELINE_TYPES } from '@/lib/api/player-profile-contracts';
 import { ErrorState } from './states';
 import { DiscordIdentityCard } from './discord-identity';
 import { duration } from './player-activity';
+import { RewardHistoryList } from '@/components/account/reward-history';
 import { actionLabel as auditActionLabel } from '@/lib/admin/lists';
 
 // Abas da ficha: cada componente busca só os próprios dados (lazy). RBAC validado na API;
@@ -338,6 +339,7 @@ export async function PlayerTimeline({
   };
   return (
     <>
+      <RewardHistoryList discordId={discordId} playerId={playerId} page={1} />
       <h2>Logs</h2>
       <form className="admin-filter" method="get">
         <input type="hidden" name="tab" value="Logs" />
